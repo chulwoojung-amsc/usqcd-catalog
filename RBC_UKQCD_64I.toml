@@ -3,44 +3,46 @@
 #     python3 scripts/register_ensemble.py RBC_UKQCD_64I.toml
 # All '#' comments are KEPT as [ensemble] provenance in the catalog.
 #
-# DRAFT — values below are the published RBC/UKQCD "64I" parameters (Blum et al.,
-# Phys. Rev. D 93, 074505, arXiv:1411.7017; a^-1 ~ 2.359 GeV). UNLIKE the 48I TOML,
-# these were NOT yet read off the HPSS path, so every line marked CONFIRM must be
-# checked on SDCC before registering:
-#   1. hsi -q ls -lR <64I archived dir> > qcddata_64I_ls.txt   (clean Kerberos shell)
-#   2. python3 scripts/nersc_header.py hpss:<.../ckpoint_lat.NNNN> --toml   # volume/Ls/masses
-#      python3 scripts/nersc_header.py hpss:<.../ckpoint_lat.NNNN> --name   # ENSEMBLE_LABEL -> name
-# The `name` is PERMANENT once registered; take it from the header ENSEMBLE_LABEL
-# (sanitised, + -> p, trailing stream-algorithm token dropped), do not guess.
+# Physics below is read straight out of the HPSS path (provenance), not memory,
+# confirmed against the qcddata_ls.txt listing (166 configs, traj 1200-2850 step 10):
+#   .../MDWF/2+1f/64nt128/IWASAKI/b2.25/ls12b+c2/M1.8/ms0.02661/mu0.000678/rhmc_HR_G/archived
+#   MDWF -> Mobius DWF | 2+1f -> Nf=2+1 | 64nt128 -> 64^3x128 | IWASAKI gauge
+#   b2.25 -> beta=2.25 | ls12b+c2 -> Ls=12, b5+c5=2 | M1.8 -> M5=1.8
+#   ms0.02661 -> am_s=0.02661 | mu0.000678 -> am_l=0.000678 | files ckpoint_lat.<traj>
+# These parameters identify the RBC/UKQCD "64I" physical-point ensemble
+# (a^-1 ~ 2.359 GeV; Blum et al., Phys. Rev. D 93, 074505, arXiv:1411.7017).
+# Fields marked CONFIRM(header) are from the paper, not the path; confirm from a
+# NERSC header once a config is staged (each is ~12.9 GB, so staging has a cost).
 
 [ensemble]
-# CONFIRM: from NERSC header ENSEMBLE_LABEL (expected pattern below). Permanent.
-name = "MDWF_2p1f_64nt128_IWASAKI_b2.25_ls12bpc2_M1.8_ms0.02661_mu0.000678"   # CONFIRM from header --name
+# From the HPSS path tokens, sanitised to the name charset (+ -> p), with the
+# trailing generation-algorithm token (rhmc_HR_G) dropped - that is the stream.
+name = "MDWF_2p1f_64nt128_IWASAKI_b2.25_ls12bpc2_M1.8_ms0.02661_mu0.000678"   # permanent once registered
 display_name = "RBC/UKQCD 64I: 2+1f Mobius DWF 64^3x128, Iwasaki beta=2.25, physical point"
 collaboration = "RBC/UKQCD"
-generated_by = "RBC"                               # CONFIRM NERSC header CREATOR
-machine = "TODO CONFIRM NERSC header CREATOR_HARDWARE (ALCF Mira / BNL BG/Q?)"
-year = 2014                                        # CONFIRM NERSC header CREATION_DATE
+generated_by = "RBC"                               # CONFIRM(header) CREATOR
+machine = "TODO CONFIRM(header) CREATOR_HARDWARE (likely ALCF Mira BG/Q)"
+year = 2015                                        # CONFIRM(header) CREATION_DATE (archived Feb 2021)
 code = "TODO generation code + version (confirm, e.g. CPS/BFM)"
 storage = "bnl_hpss"                               # [storage.bnl_hpss] in catalog.toml
 description = """\
 RBC/UKQCD 2+1-flavor Mobius domain-wall fermion ensemble at the physical point: \
 64^3 x 128 lattice, Iwasaki gauge action at beta = 2.25 (a^-1 ~ 2.359 GeV), \
 Ls = 12 with Mobius scale b5+c5 = 2 and domain-wall height M5 = 1.8, bare masses \
-am_l = 0.000678 and am_s = 0.02661, generated with RHMC. Configurations stored as \
+am_l = 0.000678 and am_s = 0.02661, generated with RHMC. 166 configurations \
+(trajectories 1200-2850, every 10), ~12.9 GB each (~2.1 TB total), stored as \
 NERSC-format ckpoint_lat.<trajectory> files."""
 
 [lqcd]
-# CONFIRM all against the NERSC config header (nersc_header.py --toml).
-ensemble_id = "64I"                                # CONFIRM header ENSEMBLE_ID
-ensemble_label = "MDWF_2+1f_64nt128_IWASAKI_b2.25_ls12b+c2_M1.8_ms0.02661_mu0.000678_rhmc_H_R_G"  # CONFIRM header ENSEMBLE_LABEL
+ensemble_id = "64I"                                # CONFIRM(header) ENSEMBLE_ID
+ensemble_label = "MDWF_2+1f_64nt128_IWASAKI_b2.25_ls12b+c2_M1.8_ms0.02661_mu0.000678_rhmc_HR_G"  # CONFIRM(header) ENSEMBLE_LABEL
 nflavors = 3
-beta = 2.25                                        # CONFIRM path bX.XX
+beta = 2.25
 Nx = 64
 Ny = 64
 Nz = 64
 Nt = 128
-volume = [64, 64, 64, 128]                         # CONFIRM header DIMENSION_1..4
+volume = [64, 64, 64, 128]
 
 [lqcd.action]
 gauge = "Iwasaki"
@@ -48,32 +50,30 @@ fermion = "mobius_dwf"
 anisotropic = false
 
 [lqcd.dwf]
-Ls = 12                    # CONFIRM path lsNN
-M5 = 1.8                   # CONFIRM path MX.X
-b5_plus_c5 = 2.0           # CONFIRM path (lsNNb+cN). Shamir-equivalent split b5=1.5,
-                           # c5=0.5 is the usual 64I choice; record once confirmed:
+Ls = 12
+M5 = 1.8
+b5_plus_c5 = 2.0           # from path (ls12b+c2). Shamir-equivalent split b5=1.5,
+                           # c5=0.5 is the usual choice; record once confirmed:
 # b5 = 1.5
 # c5 = 0.5
 
-[lqcd.mass]                # bare DWF input masses (am) — CONFIRM path ms.../mu...
-light = 0.000678           # CONFIRM path muX
-strange = 0.02661          # CONFIRM path msX
+[lqcd.mass]                # bare DWF input masses (am), from path
+light = 0.000678
+strange = 0.02661
 
 [lqcd.hmc]
-tau0 = 0.0                 # TODO trajectory length (not in the path)
-save_interval = 0          # TODO trajectories between saved configs (not in the path)
+tau0 = 0.0                 # TODO trajectory length in MD time (not in the path)
+save_interval = 10         # from listing: configs evenly spaced by 10 (1200..2850, 166 configs)
 
-# One stream, labelled by its generation algorithm (the rhmc_* token from the
-# header/folder). dir is relative to the BNL HPSS root
-# (/lhsm/lqcd-long-term/archive/RBC/qcddata/).
-# CONFIRM the exact path + token with `hsi ls` — tokens (lsNN b+c, mass digits,
-# rhmc_* suffix) must match the real directory, not this predicted one.
-[streams.rhmc_H_R_G]
-dir = "MDWF/2+1f/64nt128/IWASAKI/b2.25/ls12b+c2/M1.8/ms0.02661/mu0.000678/rhmc_H_R_G/archived"  # CONFIRM
+# One stream, labelled by its generation-algorithm token (rhmc_HR_G, from the
+# folder - note: NOT rhmc_H_R_G as in 48I). dir is relative to the BNL HPSS root
+# (/lhsm/lqcd-long-term/archive/RBC/qcddata/). 166 configs, ~2.1 TB.
+[streams.rhmc_HR_G]
+dir = "MDWF/2+1f/64nt128/IWASAKI/b2.25/ls12b+c2/M1.8/ms0.02661/mu0.000678/rhmc_HR_G/archived"
 
 # Config names are ckpoint_lat.<trajectory> (same as 48I); match them explicitly.
 [[files]]
 pattern = '^(?:.*/)?ckpoint_lat\.(?P<trajectory>\d+)$'
 kind = "gauge_config"
-format = "application/x-nersc-gauge"   # CONFIRM header DATATYPE / FLOATING_POINT
-description = "RBC/UKQCD Mobius DWF gauge configuration (NERSC format, 2-row, IEEE64LITTLE)."
+format = "application/x-nersc-gauge"   # CONFIRM(header) DATATYPE / FLOATING_POINT
+description = "RBC/UKQCD Mobius DWF gauge configuration (NERSC format)."
